@@ -83,6 +83,12 @@ const say = texts => new Promise(resolve => {
   await sleep(600);
   ok('Book of the Forgotten Memories: learning sends "Learn Dash"', !!AP.checked[DATA.skills['71']]);
   ok('another common event teaching a skill is not a check', !AP.checked[DATA.skills['80']]);
+  // Empty scroll with a Quill: "O LORD / TEACH / <skill>" (common event 86, called from the scroll's common event 84)
+  const scrollSkill = Object.keys(DATA.skills).find(k => k !== '80' && !AP.checked[DATA.skills[k]]);
+  G('$dataCommonEvents[86] = {list: [{code: 318}]}');
+  G(`var si = new Game_Interpreter(0, 0, [0, 3, 0, ${scrollSkill}]); si._list = $dataCommonEvents[86].list; si.command318()`);
+  await sleep(600);
+  ok('Empty scroll TEACH: learning sends its "Learn" check', !!AP.checked[DATA.skills[scrollSkill]], scrollSkill);
   console.log(results.map(r => r.join(' | ')).join('\n'));
   console.log(results.filter(r => r[0] === 'FAIL').length + ' failed of ' + results.length);
   process.exit(0);

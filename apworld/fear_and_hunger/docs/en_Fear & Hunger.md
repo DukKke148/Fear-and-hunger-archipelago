@@ -23,8 +23,8 @@ dungeon instead of going straight to your inventory.
 - Picking up each key item.
 - Reaching each ending (A, B, C, D, E, S) and ending S with each of the four starting characters.
 - Learning each of 20 skills, with its scroll or at a Hexen table.
-- Optional: recruiting each of the 8 companions, creating a Marriage, cooking each of 9 dishes and crafting each
-  of 19 recipes for the first time.
+- Optional: recruiting each of the 8 companions, creating a Marriage, giving the Girl away (5 kinds of place),
+  cooking each of 9 dishes and crafting each of 19 recipes for the first time.
 
 ## Other features
 

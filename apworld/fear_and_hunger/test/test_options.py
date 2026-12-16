@@ -1,5 +1,6 @@
 """Generation tests: each class builds a world with its options, then Archipelago's own checks run on it
 (everything reachable with all items, something reachable with none, a full fill that can beat the game)."""
+from BaseClasses import LocationProgressType
 from Fill import distribute_items_restrictive
 from worlds.AutoWorld import call_all
 
@@ -11,13 +12,18 @@ def creature_checks(world, kind):
     return {loc.name for loc in world.multiworld.get_locations(world.player) if loc.name.startswith(kind)}
 
 
+GIRL_CHECKS = {"Feed the Girl to the human hydra", "Trade the Girl to the Pocketcat",
+               "Sacrifice the Girl at a ritual circle", "Throw the Girl to the God of the Depths",
+               "Give the Girl to the Lady of the Moon"}
+
+
 def names(world):
     return {loc.name for loc in world.multiworld.get_locations(world.player)}
 
 
 class TestDefault(FearAndHungerTestBase):
     def test_location_count(self) -> None:
-        self.assertEqual(314, len([loc for loc in self.multiworld.get_locations() if loc.address]))
+        self.assertEqual(319, len([loc for loc in self.multiworld.get_locations() if loc.address]))
 
     def test_every_difficulty_counts(self) -> None:
         # runs can be played in different difficulties, and checks carry over
@@ -98,7 +104,26 @@ class TestEveryCheck(FearAndHungerTestBase):
                "endings_required": 5}
 
     def test_location_count(self) -> None:
-        self.assertEqual(343, len([loc for loc in self.multiworld.get_locations() if loc.address]))
+        self.assertEqual(348, len([loc for loc in self.multiworld.get_locations() if loc.address]))
+
+
+class TestGirlChecks(FearAndHungerTestBase):
+    """Giving the Girl away: 5 checks, on by default, that never hold anything important."""
+
+    def test_present_and_excluded(self) -> None:
+        girl = [loc for loc in self.multiworld.get_locations(self.player) if loc.name in GIRL_CHECKS]
+        self.assertEqual(5, len(girl))
+        for loc in girl:
+            self.assertEqual(LocationProgressType.EXCLUDED, loc.progress_type, loc.name)
+        self.assertTrue(self.world.fill_slot_data()["girl_checks"])
+
+
+class TestNoGirlChecks(FearAndHungerTestBase):
+    options = {"girl_checks": False}
+
+    def test_absent(self) -> None:
+        self.assertFalse(names(self.world) & GIRL_CHECKS)
+        self.assertEqual(314, len([loc for loc in self.multiworld.get_locations() if loc.address]))
 
 
 class TestFewChecks(FearAndHungerTestBase):

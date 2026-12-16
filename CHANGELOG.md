@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.3.0
+- New optional checks (`girl_checks`, on by default): giving the Girl away, once for each kind of place (5):
+  feeding her to the human hydra, trading her to the Pocketcat, sacrificing her at a ritual circle, throwing her to
+  the God of the Depths, giving her to the Lady of the Moon. She can be given only once a run, so these never hold
+  anything important.
+- Skills learned from an Empty scroll ("O LORD / TEACH / ...", with a Quill) now count as checks too.
+- Empty scrolls turn up a little less often when a supply replaces something not unlocked yet (half the weight of
+  the other supplies). The ones the game places itself are not changed.
+- Data version 17: the plugin and the apworld must both be updated; a v0.2.0 seed cannot be played with this
+  plugin.
+
 ## v0.2.0
 - New optional checks: recruiting each companion (8, on by default), creating a Marriage (never holds
   progression), cooking each dish (9) and crafting each recipe (19).

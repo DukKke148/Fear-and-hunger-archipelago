@@ -42,7 +42,7 @@ while checks and unlocks carry over.
 Weapons and armors always have to be unlocked. If you pay for something you have not unlocked, you get a basic
 item instead.
 
-### Checks (314 by default, up to 343)
+### Checks (319 by default, up to 348)
 | Type | Count |
 |---|---|
 | Entering a zone for the first time | 68 |
@@ -52,16 +52,21 @@ item instead.
 | Picking up each key item | 15 |
 | Endings A, B, C, D, S | 5 |
 | Ending E, and ending S with each of the 4 starting characters | 5 |
-| Learning each skill, by scroll, at a Hexen table for a Lesser soul or from the Book of the Forgotten Memories (`skill_checks`) | 20 |
+| Learning each skill, by scroll, at a Hexen table for a Lesser soul, from the Book of the Forgotten Memories or from an Empty scroll (`skill_checks`) | 20 |
 | Recruiting each companion (`recruit_checks`) | 8 |
 | Creating a Marriage (`marriage_check`, never holds progression) | 1 |
+| Giving the Girl away, once for each kind of place (`girl_checks`, never holds progression) | 5 |
 | Cooking each dish for the first time (`cooking_checks`) | 9 |
 | Crafting each recipe for the first time (`crafting_checks`) | 19 |
 
-`recruit_checks` is on by default; marriage, cooking and crafting are off.
+`recruit_checks` and `girl_checks` are on by default; marriage, cooking and crafting are off.
 
 - **Recruits**: the Girl, Cahara, D'arce, Enki, Ragnvaldr, Le'garde, Nas'hrah and Moonless. Your starting
   character does not count.
+- **Giving the Girl away**: feeding her to the human hydra (level 1), trading her to the Pocketcat, sacrificing her
+  at a ritual circle of Gro-goroth, throwing her to the God of the Depths, giving her to the Lady of the Moon (the
+  Tomb of the Gods in Ma'habre). She can be given only once a run, so these take several runs and never hold
+  anything important.
 - **Cooking**: the 7 cookbook recipes (Meatpie, Vegetable pie, Fetus, Bacon & eggs, Mix'n'match stew, Blueberry pie,
   Mushroom stew), plus grilled meat and grilled salmonsnake meat at a campfire.
 - **Crafting**: vials, mixes, Torch, Cloth fragment, disguises, Pinecone pig, Creation of life II, Instructions of
@@ -136,6 +141,7 @@ Start from [`examples/Fear & Hunger.yaml`](examples/Fear%20&%20Hunger.yaml). Eve
 | `trap_weights` | weight of each trap | see template |
 | `recruit_checks` | recruiting each companion is a check | true |
 | `marriage_check` | creating a Marriage is a check | false |
+| `girl_checks` | giving the Girl away is a check (5 kinds of place) | true |
 | `cooking_checks` | cooking each dish is a check | false |
 | `crafting_checks` | crafting each recipe is a check | false |
 | `trades_require_unlock` | trades and merchants only give unlocked results | true |
@@ -225,6 +231,21 @@ own copy of the game; do not share it.
     git, never commit it).
 - `.github/workflows/tests.yml`: GitHub runs everything that needs no file of the game on every push and pull
   request, against Archipelago 0.6.7 and 0.6.8.
+
+## AI use disclosure
+
+The large majority of the code in this project was written by an AI model (Claude, by Anthropic), in
+conversations with me: the apworld (Python), the in-game plugin (JavaScript), the data extraction and PopTracker
+build tools, the tests and most of the documentation.
+
+My part: I chose the features and the design (which checks exist, the options, the logic and difficulty rules),
+corrected the AI on game knowledge, reviewed all of the code myself, tested every version in game and in
+multiworld sessions with friends, and approved each change before it was pushed.
+
+What the code can do on your machine: the apworld runs no system commands and makes no network requests. The
+plugin only connects to the Archipelago server set in `archipelago.json` and only writes files inside the game
+folder (`archipelago_log.txt`, `archipelago_cache.json`, and `archipelago_commands.txt` when test mode is on).
+Test mode is off by default; its `js` command only works from that local file, never from the chat.
 
 ## License
 [MIT](LICENSE). Fear & Hunger belongs to its creator. This project only contains code and lists of names and

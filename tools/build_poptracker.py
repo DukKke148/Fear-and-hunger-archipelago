@@ -1,4 +1,4 @@
-"""Builds the PopTracker pack for Fear & Hunger (Archipelago v0.2.0) from the apworld data.
+"""Builds the PopTracker pack for Fear & Hunger (Archipelago v0.3.0) from the apworld data.
 
 usage: python tools/build_poptracker.py <fh_data.json> <apworld __init__.py> <out dir> [<icons dir>]
 
@@ -19,7 +19,7 @@ from PIL import Image, ImageDraw, ImageFont
 DATA_PATH, INIT_PATH, OUT = sys.argv[1:4]
 ICONS = sys.argv[4] if len(sys.argv) > 4 else None
 DATA = json.load(open(DATA_PATH, encoding='utf-8'))
-VERSION = '0.2.0'
+VERSION = '0.3.0'
 
 # ---------------------------------------------------------------------------- constants read from the apworld
 init_src = open(INIT_PATH, encoding='utf-8').read()
@@ -84,7 +84,7 @@ try:
 except OSError:
     FONT = FONT_BIG = FONT_SMALL = ImageFont.load_default()
 COLORS = {'key': (176, 141, 60), 'access': (60, 120, 170), 'skill': (120, 70, 160), 'boss': (150, 40, 40),
-          'ending': (40, 40, 40), 'cook': (180, 110, 40), 'craft': (60, 130, 90), 'recruit': (90, 90, 140),
+          'ending': (40, 40, 40), 'cook': (180, 110, 40), 'craft': (60, 130, 90), 'recruit': (90, 90, 140), 'girl': (130, 60, 90),
           'misc': (90, 90, 90), 'beast': (110, 60, 50)}
 
 
@@ -221,6 +221,10 @@ for l in (x for x in LOCS if x.get('zone') == 'S endings'):
 grid['s_endings'] = [row]
 grid['recruits'] = check_row(('recruit', 'marriage'), 'recruit', lambda l: l['name'].replace('Recruit ', ''),
                              lambda l: f"actor_{l['actor']}.png")
+GIRL_LABEL = {'Feed the Girl to the human hydra': 'Hydra', 'Trade the Girl to the Pocketcat': 'Pocketcat',
+              'Sacrifice the Girl at a ritual circle': 'Ritual', 'Throw the Girl to the God of the Depths': 'Depths',
+              'Give the Girl to the Lady of the Moon': 'Moon'}
+grid['girl'] = check_row(('girl',), 'girl', lambda l: GIRL_LABEL.get(l['name'], l['name']))
 grid['cooking'] = check_row(('cook',), 'cook', lambda l: l['name'][5:],
                             lambda l: f"{'item' if l['result'][0] == 'i' else 'armor'}_{l['result'][1]}.png")
 grid['crafting'] = check_row(('craft',), 'craft', lambda l: l['name'][6:],
@@ -298,7 +302,7 @@ progress = {'type': 'array', 'orientation': 'horizontal', 'margin': '4,4', 'cont
             group('Explosive vial, priced weapons, gear', grid['misc']),
             group('Skills (dim: scroll unlocked, bright: learned)', grid['skills']),
             group('Endings (any character)', grid['endings']), group('S endings', grid['s_endings'])]),
-    column([group('Companions recruited', grid['recruits']),
+    column([group('Companions recruited', grid['recruits']), group('Girl given away', grid['girl']),
             group('Cooked', grid['cooking']), group('Crafted', grid['crafting'])])]}
 layout = {'tracker_default': {'type': 'dock', 'content': [
     {'type': 'container', 'dock': 'left', 'max_width': 800, 'content': progress},

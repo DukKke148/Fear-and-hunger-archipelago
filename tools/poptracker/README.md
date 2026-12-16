@@ -1,4 +1,4 @@
-# Fear & Hunger — PopTracker pack (Archipelago v0.2.0)
+# Fear & Hunger — PopTracker pack (Archipelago v0.3.0)
 
 A [PopTracker](https://github.com/black-sliver/PopTracker) pack for the Fear & Hunger Archipelago integration.
 
@@ -19,7 +19,7 @@ Click **AP** in PopTracker's menu and connect with your server address and slot 
 make, your options.
 
 **Keys** (with `randomize_keys: extra` or `off`): keys stay in the dungeon, so the server cannot see them. The game
-plugin (v0.2.0) shares the keys you hold in your current run, and the pack picks them up while the game is running.
+plugin (v0.2.0 or newer) shares the keys you hold in your current run, and the pack picks them up while the game is running.
 You can also click a key to mark it by hand. With `randomize_keys: full`, keys come from the multiworld and are
 tracked like any other item.
 

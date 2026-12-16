@@ -1,7 +1,7 @@
-"""Fear & Hunger (v1.4.1) for Archipelago, v0.2.0.
+"""Fear & Hunger (v1.4.1) for Archipelago, v0.3.0.
 
 Checks: first entry in each zone, bestiary, bosses, enemy groups, key item pickups, endings, skills, and
-optionally recruits, marriage, cooking and crafting.
+optionally recruits, marriage, giving the Girl away, cooking and crafting.
 Items: unlocks. A received weapon, armor, consumable or book is never given directly: it starts spawning
 in the dungeon (furniture, chests, items on the floor, boss loot) in every new run.
 Key items stay where the game puts them, so the game itself guarantees access to every zone.
@@ -97,7 +97,7 @@ class FearAndHungerWorld(World):
     }
     location_name_groups = {
         t.capitalize(): {n for n, loc in LOCATIONS.items() if loc["type"] == t}
-        for t in ("zone", "bestiary", "boss", "troop", "key", "ending", "skill", "recruit", "cook", "craft")
+        for t in ("zone", "bestiary", "boss", "troop", "key", "ending", "skill", "recruit", "girl", "cook", "craft")
     }
     location_name_groups["Other endings"] = {n for n, loc in LOCATIONS.items() if loc["type"] == "ending_extra"}
 
@@ -161,7 +161,8 @@ class FearAndHungerWorld(World):
     def _enabled(self, loc: Dict[str, Any]) -> bool:
         t, o = loc["type"], self.options
         return {"troop": o.troop_checks, "skill": o.skill_checks, "recruit": o.recruit_checks,
-                "marriage": o.marriage_check, "cook": o.cooking_checks, "craft": o.crafting_checks}.get(t, True)
+                "marriage": o.marriage_check, "girl": o.girl_checks, "cook": o.cooking_checks,
+                "craft": o.crafting_checks}.get(t, True)
 
     def _genocide(self) -> List[Dict[str, Any]]:
         return [loc for loc in GENOCIDE if self._enabled(loc)]
@@ -257,7 +258,7 @@ class FearAndHungerWorld(World):
                          and all(state.has(n, self.player) or n in self.always for n in needed))
             if loc.get("explosive"):
                 add_rule(location, lambda state: state.has(EXPLOSIVE_VIAL, self.player) or EXPLOSIVE_VIAL in self.always)
-            if loc["type"] == "marriage":
+            if loc["type"] in ("marriage", "girl"):  # too situational (the Girl: once a run) to hold progression
                 location.progress_type = LocationProgressType.EXCLUDED
             if smart and loc["type"] in ("boss", "ending", "ending_extra"):
                 n = min(len(GEAR), need[tier] + extra)
@@ -395,6 +396,7 @@ class FearAndHungerWorld(World):
             "death_link": bool(self.options.death_link.value),
             "recruit_checks": bool(self.options.recruit_checks.value),
             "marriage_check": bool(self.options.marriage_check.value),
+            "girl_checks": bool(self.options.girl_checks.value),
             "cooking_checks": bool(self.options.cooking_checks.value),
             "crafting_checks": bool(self.options.crafting_checks.value),
             "trades_require_unlock": bool(self.options.trades_require_unlock.value),

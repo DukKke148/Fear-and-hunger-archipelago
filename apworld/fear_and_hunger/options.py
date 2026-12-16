@@ -227,6 +227,16 @@ class MarriageCheck(Toggle):
     display_name = "Marriage Check"
 
 
+class GirlChecks(DefaultOnToggle):
+    """
+    Giving the Girl away is a check, once for each kind of place (5): feeding her to the human hydra, trading her
+    to the Pocketcat, sacrificing her at a ritual circle, throwing her to the God of the Depths, giving her to
+    the Lady of the Moon. She can be given only once a run, so these take several runs: they never hold anything
+    important for anyone.
+    """
+    display_name = "Girl Checks"
+
+
 class CookingChecks(Toggle):
     """
     Cooking each dish for the first time is a check: the 7 recipes from cookbooks, plus grilling raw meat and
@@ -299,6 +309,7 @@ class FearAndHungerOptions(PerGameCommonOptions):
     trap_weights: TrapWeights
     recruit_checks: RecruitChecks
     marriage_check: MarriageCheck
+    girl_checks: GirlChecks
     cooking_checks: CookingChecks
     crafting_checks: CraftingChecks
     trades_require_unlock: TradesRequireUnlock

@@ -645,6 +645,57 @@ for aname, shown, word in RECRUITS:
 loc(700_000 + actor_by_name['Marriage'], 'Create a Marriage', 'marriage', 2, actor=actor_by_name['Marriage'],
     keys=[], small_keys=0, floor=floor_for_tier(2))
 
+# giving the Girl away (girl_checks): each kind of place where the game takes her from the party for good,
+# recognised by its dialogue (or the switch it sets). She can be given only once a run, so these checks take
+# several runs and never hold anything important (excluded).
+GIRL = actor_by_name['Girl']
+SWITCH_NAMES = J('System')['switches']
+COMMON_EVENTS = J('CommonEvents')
+GIRL_GIFTS = [  # (id, check name, test on (dialogue in lower case, names of the switches turned on))
+    (1, 'Feed the Girl to the human hydra', lambda text, sw: 'virgin girl' in text),
+    (2, 'Trade the Girl to the Pocketcat', lambda text, sw: 'GiveGirl' in sw),
+    (3, 'Sacrifice the Girl at a ritual circle', lambda text, sw: 'sacrifice the girl?' in text and 'gro-goroth' in text),
+    (4, 'Throw the Girl to the God of the Depths', lambda text, sw: 'throw the girl down to the mouth' in text),
+    (5, 'Give the Girl to the Lady of the Moon', lambda text, sw: 'farewell o weary traveller' in text),
+]
+def _girl_gift(cmds):
+    if not any(c['code'] == 129 and c['parameters'][0] == GIRL and c['parameters'][1] == 1 for c in cmds):
+        return None
+    text = ' '.join(c['parameters'][0] for c in cmds if c['code'] == 401).lower()
+    sw = {SWITCH_NAMES[i] for c in cmds if c['code'] == 121 and c['parameters'][2] == 0
+          for i in range(c['parameters'][0], c['parameters'][1] + 1)}
+    return next((gid for gid, _, test in GIRL_GIFTS if test(text, sw)), None)
+gift_events, gift_maps, gift_ces = collections.defaultdict(set), collections.defaultdict(set), {}
+for ce in COMMON_EVENTS:
+    if ce and _girl_gift(ce['list']):
+        gift_ces[ce['id']] = _girl_gift(ce['list'])
+        gift_events[gift_ces[ce['id']]].add(f"ce:{ce['id']}")
+for mid, mp in maps.items():
+    for ev in mp['data']['events']:
+        if not ev:
+            continue
+        for pg in ev['pages']:
+            if debug_page(pg):
+                continue
+            gid = _girl_gift(pg['list'])
+            if gid:
+                gift_events[gid].add(f"{mid}:{ev['id']}")
+                gift_maps[gid].add(mid)
+            for c in pg['list']:  # events that run a gift common event (the ritual circles, the God of the Depths)
+                if c['code'] == 117 and c['parameters'][0] in gift_ces:
+                    gift_maps[gift_ces[c['parameters'][0]]].add(mid)
+girl_recruit = next(l for l in locations if l['type'] == 'recruit' and l['actor'] == GIRL)
+for gid, name, _ in GIRL_GIFTS:
+    ms = sorted(gift_maps[gid])
+    assert ms and gift_events[gid], name
+    tier = max(min(maps[m]['tier'] for m in ms), girl_recruit['tier'])
+    req = req_for_maps(ms, inside=True)
+    small = max(small_needed[tier] if SMALL_KEY in req else 0, girl_recruit['small_keys'])
+    loc(710_000 + gid, name, 'girl', tier, maps=ms, events=sorted(gift_events[gid]),
+        keys=sorted({k for k in req if k not in (SMALL_KEY, 'VIAL')} | set(girl_recruit['keys'])),
+        explosive='VIAL' in req or girl_recruit['explosive'], small_keys=small,
+        floor=max(min(maps[m]['floor'] for m in ms), girl_recruit['floor']))
+
 # crafting (YEP_ItemSynthesis) and campfire cooking (cooking_checks / crafting_checks)
 def recipe_books():
     src = collections.defaultdict(list)
@@ -751,7 +802,7 @@ for l in locations:
         z = 'Roaming' if ROAMING & set(tids) else _zone_of([m for tid in tids for m in troop_maps_map[tid]])
     elif t == 'key':
         z = _zone_of(sorted(key_maps.get(l['item'], [])))
-    elif t == 'recruit':
+    elif t in ('recruit', 'girl'):
         z = _zone_of(l['maps'])
     elif t == 'ending_extra' and l['name'].startswith('Ending S'):
         z = 'S endings'
@@ -762,7 +813,7 @@ for l in locations:
     l['zone'] = z or FLOOR_NAMES.get(l['floor'], 'Other')
 
 out = dict(
-    game='Fear & Hunger', game_version='1.4.1', data_version=16,
+    game='Fear & Hunger', game_version='1.4.1', data_version=17,
     tiers={str(k): v for k, v in TIER_NAMES.items()},
     map_depth={str(m): mp['depth'] for m, mp in maps.items()},
     map_tier={str(m): mp['tier'] for m, mp in maps.items()},

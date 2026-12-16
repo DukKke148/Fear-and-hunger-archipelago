@@ -2,7 +2,7 @@
 // ArchipelagoFH.js - Archipelago multiworld client for Fear & Hunger (v1.4.1)
 //=============================================================================
 /*:
- * @plugindesc v0.2.0 Connects Fear & Hunger to an Archipelago multiworld. Needs ArchipelagoFH_Data above it.
+ * @plugindesc v0.3.0 Connects Fear & Hunger to an Archipelago multiworld. Needs ArchipelagoFH_Data above it.
  * @author Julien
  *
  * @help
@@ -140,7 +140,7 @@
   }
   // WebGL context lost = black or frozen screen without any script error
   window.addEventListener('webglcontextlost', function () { Log.write('ERROR', 'WebGL context lost (graphics driver)'); }, true);
-  Log.info('==== ArchipelagoFH v0.2.0 started ====');
+  Log.info('==== ArchipelagoFH v0.3.0 started ====');
 
   //---------------------------------------------------------------------------
   // Toast messages on the map
@@ -570,13 +570,18 @@
     return !!Unlocks.counts()[id];
   };
 
+  // supplies that turn up less often than the others when they replace something (the Empty scroll can GIVE or
+  // TEACH almost anything with a Quill)
+  var SUPPLY_WEIGHT = { 'i:88': 0.5 };
   // a random basic or unlocked supply, to replace something not unlocked yet
   Unlocks.randomSupply = function () {
     var pool = [], counts = Unlocks.counts();
     DATA.baseItems.forEach(function (dbId) { pool.push(['i', dbId, 1]); });
     for (var id in counts) {
       var info = DATA.items[id];
-      if (info && (info[4] === 'c' || info[4] === 'b')) pool.push([info[0], info[1], 2 * counts[id]]);
+      if (info && (info[4] === 'c' || info[4] === 'b')) {
+        pool.push([info[0], info[1], 2 * counts[id] * (SUPPLY_WEIGHT[info[0] + ':' + info[1]] || 1)]);
+      }
     }
     var total = pool.reduce(function (s, p) { return s + p[2]; }, 0), r = rnd() * total;
     for (var i = 0; i < pool.length; i++) { r -= pool[i][2]; if (r <= 0) return pool[i]; }
@@ -1307,13 +1312,19 @@
     };
   }
   // ... and so is learning one at a Hexen table for a Lesser soul (the table event teaches with Change Skills),
-  // or from the Book of the Forgotten Memories (common event 5: one skill of your starting character's line).
+  // from the Book of the Forgotten Memories (common event 5: one skill of your starting character's line) or from
+  // an Empty scroll with a Quill ("O LORD / TEACH / <skill>", common event 86).
   // Starting skills (character creation, intro) come from other events and are not checks.
-  var BOOK_OF_MEMORIES = 5;
+  var SKILL_COMMON_EVENTS = { 5: 'the Book of the Forgotten Memories', 86: 'an Empty scroll' };
   var SKILL_ALIASES = { 31: 70 }; // the book can teach the Mercenary skill 31, a second copy of Steal (70)
-  Game.isBookOfMemories = function (interpreter) {
-    var ce = typeof $dataCommonEvents !== 'undefined' && $dataCommonEvents ? $dataCommonEvents[BOOK_OF_MEMORIES] : null;
-    return !!(ce && ce.list && interpreter._list === ce.list);
+  // the skill-teaching common event this interpreter is running, if any
+  Game.skillCommonEvent = function (interpreter) {
+    if (typeof $dataCommonEvents === 'undefined' || !$dataCommonEvents) return null;
+    for (var id in SKILL_COMMON_EVENTS) {
+      var ce = $dataCommonEvents[id];
+      if (ce && ce.list && interpreter._list === ce.list) return SKILL_COMMON_EVENTS[id];
+    }
+    return null;
   };
   var _Game_Interpreter_command318 = Game_Interpreter.prototype.command318;
   Game_Interpreter.prototype.command318 = function () {
@@ -1323,10 +1334,9 @@
       var skill = SKILL_ALIASES[p[3]] || p[3];
       if (p[2] === 0 && AP.slotData.skill_checks && DATA.skills[skill] && Game.inRun()) {
         var table = (DATA.skillTeachers || {})[this._mapId + ':' + this._eventId];
-        var book = !table && Game.isBookOfMemories(this);
-        if (table || book) {
-          Log.info('Skill learned ' + (table ? 'at a Hexen table' : 'from the Book of the Forgotten Memories') + ': ' +
-                   DATA.names[DATA.skills[skill]]);
+        var source = table ? 'a Hexen table' : Game.skillCommonEvent(this);
+        if (source) {
+          Log.info('Skill learned from ' + source + ': ' + DATA.names[DATA.skills[skill]]);
           Game.check(DATA.skills[skill]);
         }
       }
@@ -1414,6 +1424,39 @@
       } catch (e) { Log.error('recruit check failed', e); }
     };
   }
+
+  // giving the Girl away (girl_checks): the event that takes her from the party for good, a map event
+  // ('map:event') or a common event run by one ('ce:id': the ritual circles, the God of the Depths)
+  var GIRL_ACTOR = 2;
+  Game.girlGift = function (interpreter) {
+    var gifts = DATA.girlGifts || {};
+    var id = gifts[interpreter._mapId + ':' + interpreter._eventId];
+    if (id) return id;
+    if (typeof $dataCommonEvents === 'undefined' || !$dataCommonEvents) return null;
+    for (var key in gifts) {
+      if (key.indexOf('ce:') !== 0) continue;
+      var ce = $dataCommonEvents[Number(key.slice(3))];
+      if (ce && ce.list && interpreter._list === ce.list) return gifts[key];
+    }
+    return null;
+  };
+  var _Game_Interpreter_command129 = Game_Interpreter.prototype.command129;
+  Game_Interpreter.prototype.command129 = function () {
+    var p = this._params || [];
+    var hadGirl = p[0] === GIRL_ACTOR && p[1] === 1 && typeof $gameParty !== 'undefined' && $gameParty &&
+      $gameParty._actors && $gameParty._actors.indexOf(GIRL_ACTOR) >= 0;
+    var result = _Game_Interpreter_command129 ? _Game_Interpreter_command129.call(this) : true;
+    try {
+      if (hadGirl && AP.slotData.girl_checks && Game.inRun()) {
+        var gift = Game.girlGift(this);
+        if (gift) {
+          Log.info('The Girl was given away: ' + DATA.names[gift]);
+          Game.check(gift);
+        }
+      }
+    } catch (e) { Log.error('girl check failed', e); }
+    return result;
+  };
 
   // endings: read from the final cutscene. On the ending map, each ending shows its own picture
   // (ending_AA = A, ending_B = B, ending_C / ending_C_2 = C, ending_D = D, ending_A = E, ending_S_* = S with
@@ -1577,7 +1620,7 @@
         ' (offline: rules of the last connection)' : ' (never connected: rules inactive)'), 8, 0, Graphics.boxWidth - 16, 28, 'left');
     }
   };
-  console.log('[AP] ArchipelagoFH v0.2.0 loaded');
+  console.log('[AP] ArchipelagoFH v0.3.0 loaded');
 
   // for tests and debugging from the console
   AP._internals = { Genocide: Genocide, Difficulty: Difficulty, Toast: Toast, Status: Status, Game: Game, Run: Run, Unlocks: Unlocks, Shuffle: Shuffle, Traps: Traps, DeathLink: DeathLink,

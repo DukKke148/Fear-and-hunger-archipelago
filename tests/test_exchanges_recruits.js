@@ -26,6 +26,8 @@ vm.runInContext(`
   function Scene_Boot(){} Scene_Boot.prototype.start=function(){}; function Scene_Title(){} Scene_Title.prototype.update=function(){};
   var original=[]; function Game_Interpreter(m,e,p){this._mapId=m;this._eventId=e;this._params=p;}
   [117,301,126,127,128,318].forEach(function(c){Game_Interpreter.prototype['command'+c]=function(){original.push([c,this._params]);return true;};});
+  Game_Interpreter.prototype.command129=function(){ var p=this._params, i=$gameParty._actors.indexOf(p[0]);
+    if (p[1]===1) { if (i>=0) $gameParty._actors.splice(i,1); } else $gameParty.addActor(p[0]); return true; };
   var BattleManager={processVictory:function(){}};
   function Game_Action(){} Game_Action.prototype.itemEffectLearnSkill=function(t,e){ learned.push(e.dataId); }; var learned=[]; function Game_Switches(){this._data=[];} Game_Switches.prototype.setValue=function(i,v){this._data[i]=v;}; Game_Switches.prototype.value=function(i){return !!this._data[i];};
   var DataManager={setupNewGame:function(){ newGame(); }, isWeapon:function(o){return $dataWeapons.indexOf(o)>=0;}, isArmor:function(o){return $dataArmors.indexOf(o)>=0;}};
@@ -111,6 +113,26 @@ const lastGain = () => G('gained.length ? gained[gained.length - 1][0] : null');
   ok('recruiting Cahara sends "Recruit Cahara"', !!AP.checked[loc('Recruit Cahara')]);
   ok('creating a Marriage sends "Create a Marriage"', !!AP.checked[loc('Create a Marriage')]);
   ok('the starting party (Fortress) is not a check', !AP.checked[loc("Recruit D'arce")]);
+  // giving the Girl away (girl_checks)
+  ok('girl checks on by default', AP.slotData.girl_checks === true);
+  const give = (m, e, ce) => G(`(function(){ var it = new Game_Interpreter(${m}, ${e}, [2, 1, 0]);
+    ${ce ? `it._list = $dataCommonEvents[${ce}].list;` : ''} it.command129(); })()`);
+  G('var $dataCommonEvents = []; $dataCommonEvents[48] = {list: [{code: 129}]}; $dataCommonEvents[51] = {list: [{code: 129}]}');
+  G('$gameParty.addActor(2)');
+  give(20, 281);  // the Girl waits at a spot while the party splits: not a gift
+  G('$gameParty.addActor(2)');
+  give(1, 40, 51);  // a common event that removes party members (not a gift)
+  G('$gameParty.addActor(2)');
+  give(3, 25);    // the human hydra (Level 1-3)
+  give(8, 10);    // the Pocketcat, but the Girl is no longer in the party
+  G('$gameParty.addActor(2)');
+  give(1, 55, 48);  // a ritual circle (common event 48, run by the circle's event)
+  await sleep(600);
+  ok('feeding the Girl to the hydra sends its check', !!AP.checked[loc('Feed the Girl to the human hydra')]);
+  ok('sacrificing her at a ritual circle sends its check', !!AP.checked[loc('Sacrifice the Girl at a ritual circle')]);
+  ok('no Girl in the party: the Pocketcat sends nothing', !AP.checked[loc('Trade the Girl to the Pocketcat')]);
+  ok('other events that remove her send nothing', !AP.checked[loc('Throw the Girl to the God of the Depths')] &&
+     !AP.checked[loc('Give the Girl to the Lady of the Moon')]);
   // keys held in the run are shared with trackers through the data storage
   G('$gameParty.numItems = function (o) { return o && o.id === 119 ? 1 : (o && o.id === 20 ? 3 : 0); }');
   G('var _sent = []; var _AP = ArchipelagoFH, _send = _AP.send; _AP.send = function (p) { _sent.push(p); return _send.call(_AP, p); }');

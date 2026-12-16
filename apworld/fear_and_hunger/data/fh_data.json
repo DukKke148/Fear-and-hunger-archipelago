@@ -1,7 +1,7 @@
 {
  "game": "Fear & Hunger",
  "game_version": "1.4.1",
- "data_version": 16,
+ "data_version": 17,
  "tiers": {
   "1": "Part 1",
   "2": "Part 2",
@@ -17800,6 +17800,136 @@
    "small_keys": 0,
    "floor": 4,
    "zone": "Marriage"
+  },
+  {
+   "id": 7460710001,
+   "name": "Feed the Girl to the human hydra",
+   "type": "girl",
+   "tier": 1,
+   "maps": [
+    3,
+    31,
+    53
+   ],
+   "events": [
+    "31:25",
+    "3:25",
+    "53:25"
+   ],
+   "keys": [
+    51,
+    149,
+    202
+   ],
+   "explosive": false,
+   "small_keys": 7,
+   "floor": 1,
+   "zone": "Level 1 - Inner hall"
+  },
+  {
+   "id": 7460710002,
+   "name": "Trade the Girl to the Pocketcat",
+   "type": "girl",
+   "tier": 2,
+   "maps": [
+    8,
+    16,
+    38,
+    109
+   ],
+   "events": [
+    "109:241",
+    "16:200",
+    "38:10",
+    "8:10"
+   ],
+   "keys": [
+    1,
+    2,
+    149
+   ],
+   "explosive": false,
+   "small_keys": 15,
+   "floor": 4,
+   "zone": "Level 4 - Caverns"
+  },
+  {
+   "id": 7460710003,
+   "name": "Sacrifice the Girl at a ritual circle",
+   "type": "girl",
+   "tier": 1,
+   "maps": [
+    1,
+    11,
+    24,
+    29,
+    39,
+    51,
+    116,
+    119,
+    183,
+    184
+   ],
+   "events": [
+    "ce:201",
+    "ce:233",
+    "ce:48",
+    "ce:71",
+    "ce:72"
+   ],
+   "keys": [
+    149
+   ],
+   "explosive": false,
+   "small_keys": 7,
+   "floor": 1,
+   "zone": "Level 1 - Entrance"
+  },
+  {
+   "id": 7460710004,
+   "name": "Throw the Girl to the God of the Depths",
+   "type": "girl",
+   "tier": 2,
+   "maps": [
+    17
+   ],
+   "events": [
+    "ce:79"
+   ],
+   "keys": [
+    1,
+    2,
+    149,
+    199
+   ],
+   "explosive": false,
+   "small_keys": 15,
+   "floor": 6,
+   "zone": "Level 6 - Altar of darkness"
+  },
+  {
+   "id": 7460710005,
+   "name": "Give the Girl to the Lady of the Moon",
+   "type": "girl",
+   "tier": 5,
+   "maps": [
+    151
+   ],
+   "events": [
+    "151:100",
+    "151:116",
+    "151:96",
+    "151:98"
+   ],
+   "keys": [
+    48,
+    119,
+    149
+   ],
+   "explosive": false,
+   "small_keys": 16,
+   "floor": 11,
+   "zone": "The Tomb of the Gods - Level 2"
   },
   {
    "id": 7460800005,
